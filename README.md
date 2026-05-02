@@ -6,12 +6,241 @@ Huh? Mmkay! (Huh) is a repo-native feedback processor for AI-coded products: an 
 
 Feedback can come from Userback MCP, Userback exports, Slack, support notes, customer calls, emails, tickets, or manual notes. For v0, convert those sources into the markdown inbox format before asking an agent to run Huh.
 
+## Quick Start
+
+Huh commands are agent skill invocations, not shell commands. Use `$huh ...` inside Codex and `/huh ...` inside Claude Code.
+
+1. Copy the Huh skill into the Consumer repo:
+
+```txt
+.agents/skills/huh/      # for Codex
+.claude/skills/huh/      # for Claude Code
+```
+
+2. Copy or create the local Huh workspace in the Consumer repo:
+
+```txt
+huh/
+  config.md
+  feedback/
+    inbox.md
+  work/
+    buckets.md
+    done.md
+    follow-up.md
+    processed-feedback.md
+  prompts/
+    implement-bucket.md
+    expand-bucket.md
+```
+
+The starter workspace in `examples/consumer-repo/huh/` can be copied into a Consumer repo.
+
+3. Paste markdown feedback into `huh/feedback/inbox.md`.
+
+4. Invoke Huh from your agent:
+
+```txt
+$huh process-feedback huh/feedback/inbox.md
+```
+
+or:
+
+```txt
+/huh process-feedback huh/feedback/inbox.md
+```
+
+In that command, `huh/feedback/inbox.md` is the input file. Huh writes output under `huh/work/`.
+
 ## Primary Commands
 
 | Task | Codex | Claude Code |
 | --- | --- | --- |
 | Process an inbox | `$huh process-feedback huh/feedback/inbox.md` | `/huh process-feedback huh/feedback/inbox.md` |
 | Address a bucket | `$huh address-bucket HUH-001` | `/huh address-bucket HUH-001` |
+| Expand a bucket | `$huh expand-bucket HUH-001` | `/huh expand-bucket HUH-001` |
+| Mark a bucket done | `$huh mark-done HUH-001` | `/huh mark-done HUH-001` |
+
+## Inputs And Outputs
+
+| Command | Reads | Writes or updates |
+| --- | --- | --- |
+| `process-feedback <inbox-path>` | The markdown inbox passed as `<inbox-path>` | `huh/work/buckets.md`, `huh/work/processed-feedback.md`, optionally `huh/work/follow-up.md` |
+| `expand-bucket HUH-###` | `huh/work/buckets.md` and relevant Consumer repo files | The selected bucket in `huh/work/buckets.md` |
+| `address-bucket HUH-###` | The selected bucket and relevant Consumer repo files | Consumer repo files, plus bucket completion notes or `huh/work/done.md` |
+| `mark-done HUH-###` | `huh/work/buckets.md` | `huh/work/buckets.md` or `huh/work/done.md` |
+
+Huh v0 does not post, sync, or write back to external feedback systems.
+
+## Usage Examples
+
+### 1. Convert Raw Feedback Into The Inbox
+
+Huh v0 starts with markdown. A product team member can paste structured items, messy notes, or both into `huh/feedback/inbox.md`.
+
+```md
+# Feedback Inbox
+
+## Feedback: Export button is unclear
+id: userback-20260502-001
+source: userback
+submitted_at: 2026-05-02
+submitter: anonymous
+tags: export, reporting
+severity: medium
+url:
+
+The user expected Export to download a CSV immediately, but it opened a settings drawer.
+
+---
+
+## From Slack, May 2
+
+Someone said the reporting empty state looked like it was still loading. They were not sure whether there was no data or whether the page was broken.
+
+---
+
+## Support ticket summary
+
+An account admin invited two teammates and did not realize they were giving editor access.
+They asked for a clearer role confirmation before sending invites.
+```
+
+### 2. Process Feedback Into Buckets
+
+Run Huh from the Consumer repo:
+
+```txt
+$huh process-feedback huh/feedback/inbox.md
+```
+
+or:
+
+```txt
+/huh process-feedback huh/feedback/inbox.md
+```
+
+The agent reads the inbox, deduplicates repeated reports, clusters similar problems, and updates local files:
+
+```txt
+huh/work/buckets.md
+huh/work/processed-feedback.md
+huh/work/follow-up.md
+```
+
+### 3. Review A Generated Bucket
+
+After processing, `huh/work/buckets.md` might contain:
+
+````md
+## [ ] HUH-001: Clarify export action before opening settings
+
+Priority: _developer chooses_
+Status: proposed
+Source feedback: userback-20260502-001
+Confidence: medium
+
+### Problem
+Users expect the export action to immediately download a CSV, but the product opens configuration first.
+
+### Evidence
+- userback-20260502-001: User expected an immediate CSV download, but Export opened a settings drawer.
+
+### Suggested next step
+Review the export entry point and make the configuration step explicit before the user clicks.
+
+### Agent prompt
+Copy/paste this prompt when ready to implement:
+
+```txt
+Implement HUH-001: Clarify export action before opening settings.
+
+Use the problem, evidence, and suggested next step above as product context. Before coding, briefly inspect the relevant parts of the repo and expand the bucket only as much as needed. Keep the change small and production-safe. Follow existing repo conventions. When complete, update this bucket checkbox, add a short completion note, and list any follow-up work.
+```
+````
+
+### 4. Expand A Bucket Before Coding
+
+If a bucket needs more implementation context, ask Huh to inspect the Consumer repo and add only the useful details:
+
+```txt
+$huh expand-bucket HUH-001
+```
+
+The expanded bucket might add concise notes like:
+
+```md
+### Implementation notes
+- Likely area: `app/reports/export-button.tsx`
+- Check whether the settings drawer title already explains the required configuration.
+- Acceptance note: The first export interaction should make it clear whether a download starts immediately or configuration comes first.
+```
+
+### 5. Address A Bucket
+
+When a developer chooses the work, invoke the bucket:
+
+```txt
+$huh address-bucket HUH-001
+```
+
+or:
+
+```txt
+/huh address-bucket HUH-001
+```
+
+The agent should inspect the relevant code, implement the smallest safe change, run available verification, and update the local Huh files.
+
+### 6. Mark The Bucket Done
+
+After implementation, keep the completion record local in `huh/work/buckets.md` or move it to `huh/work/done.md`:
+
+```md
+## [x] HUH-001: Clarify export action before opening settings
+
+Priority: P2
+Status: done
+Source feedback: userback-20260502-001
+Confidence: medium
+
+### Completion notes
+Completed at: 2026-05-02
+
+- Changed the export button label to make configuration explicit.
+- Verified the export flow manually.
+- Follow-up: Watch for more export confusion in future feedback.
+```
+
+### 7. Prepare Follow-Up Notes Without Sending Them
+
+Huh can draft local follow-up notes when useful:
+
+```md
+## HUH-001: Clarify export action before opening settings
+
+Source feedback: userback-20260502-001
+
+Draft note:
+
+Thanks for the feedback about export behavior. We reviewed the flow and are clarifying when configuration is required before download.
+```
+
+Humans decide whether to send follow-up. Huh v0 does not write back to Userback, Slack, support tickets, email, or any other external system.
+
+## What Lives In This Repo
+
+```txt
+README.md
+AGENTS.md
+CLAUDE.md
+docs/
+examples/consumer-repo/huh/
+.agents/skills/huh/
+.claude/skills/huh/
+```
+
+The Codex and Claude Code skills are duplicated for v0 so the repo works cross-platform without symlinks. Keep `.agents/skills/huh/SKILL.md` and `.claude/skills/huh/SKILL.md` functionally equivalent.
 
 ## Minimal Consumer Repo Structure
 
@@ -37,50 +266,18 @@ Install the skill for the agent your team uses:
 .claude/skills/huh/SKILL.md      # Claude Code
 ```
 
-## Example Input
+## Privacy Defaults
 
-```md
-## Feedback: Export button is unclear
-id: manual-001
-source: manual
-submitted_at: 2026-05-02
-submitter: anonymous
-tags: export, onboarding
-severity: medium
-url:
-
-The user expected the export button to download a CSV immediately, but it opened a settings drawer instead.
-```
-
-## Example Bucket
-
-````md
-## [ ] HUH-001: Clarify export action before opening settings
-
-Priority: _developer chooses_
-Status: proposed
-Source feedback: manual-001
-Confidence: medium
-
-### Problem
-Users are unsure what the export button will do because the label suggests an immediate download while the product opens configuration first.
-
-### Evidence
-- manual-001: User expected an immediate CSV download, but the button opened settings.
-
-### Suggested next step
-Inspect the export flow and adjust the button label, tooltip, or first drawer state so the next action is clear.
-
-### Agent prompt
-Copy/paste this prompt when ready to implement:
-
-```txt
-Implement HUH-001: Clarify export action before opening settings.
-
-Use the problem, evidence, and suggested next step above as product context. Before coding, briefly inspect the relevant parts of the repo and expand the bucket only as much as needed. Keep the change small and production-safe. Follow existing repo conventions. When complete, update this bucket checkbox, add a short completion note, and list any follow-up work.
-```
-````
+Huh should prefer feedback IDs and short contextual labels over identities. Redact or avoid emails, full names, phone numbers, addresses, tokens, API keys, private customer identifiers, and other sensitive data unless explicitly needed. Anonymous feedback should stay anonymous.
 
 ## Scope
 
 Huh v0 only updates local repository files. It must not write to Userback, Slack, support tools, CRMs, issue trackers, analytics platforms, or any other external system.
+
+## More Documentation
+
+- [Workflow](docs/workflow.md)
+- [Feedback format](docs/feedback-format.md)
+- [Bucket format](docs/bucket-format.md)
+- [Privacy](docs/privacy.md)
+- [Installing in Consumer repos](docs/installing-in-consumer-repos.md)
