@@ -17,7 +17,19 @@ Huh commands are agent skill invocations, not shell commands. Use `$huh ...` ins
 .claude/skills/huh/      # for Claude Code
 ```
 
-2. Copy or create the local Huh workspace in the Consumer repo:
+2. Initialize the local Huh workspace in the Consumer repo:
+
+```txt
+$huh init
+```
+
+or:
+
+```txt
+/huh init
+```
+
+`init` creates this structure with templated markdown files:
 
 ```txt
 huh/
@@ -34,7 +46,7 @@ huh/
     expand-bucket.md
 ```
 
-The starter workspace in `examples/consumer-repo/huh/` can be copied into a Consumer repo.
+Existing files are preserved. `init` only creates missing directories and files. The starter workspace in `examples/consumer-repo/huh/` can still be copied manually when you want sample content.
 
 3. Paste markdown feedback into `huh/feedback/inbox.md`.
 
@@ -56,6 +68,7 @@ In that command, `huh/feedback/inbox.md` is the input file. Huh writes output un
 
 | Task | Codex | Claude Code |
 | --- | --- | --- |
+| Initialize Huh files | `$huh init` | `/huh init` |
 | Process an inbox | `$huh process-feedback huh/feedback/inbox.md` | `/huh process-feedback huh/feedback/inbox.md` |
 | Address a bucket | `$huh address-bucket HUH-001` | `/huh address-bucket HUH-001` |
 | Expand a bucket | `$huh expand-bucket HUH-001` | `/huh expand-bucket HUH-001` |
@@ -65,6 +78,7 @@ In that command, `huh/feedback/inbox.md` is the input file. Huh writes output un
 
 | Command | Reads | Writes or updates |
 | --- | --- | --- |
+| `init [huh-root]` | Bundled Huh templates | Missing directories and templated files under `huh/` or the optional `<huh-root>` |
 | `process-feedback <inbox-path>` | The markdown inbox passed as `<inbox-path>` | `huh/work/buckets.md`, `huh/work/processed-feedback.md`, optionally `huh/work/follow-up.md` |
 | `expand-bucket HUH-###` | `huh/work/buckets.md` and relevant Consumer repo files | The selected bucket in `huh/work/buckets.md` |
 | `address-bucket HUH-###` | The selected bucket and relevant Consumer repo files | Consumer repo files, plus bucket completion notes or `huh/work/done.md` |
@@ -74,7 +88,29 @@ Huh v0 does not post, sync, or write back to external feedback systems.
 
 ## Usage Examples
 
-### 1. Convert Raw Feedback Into The Inbox
+### 1. Initialize Huh
+
+From a Consumer repo with the Huh skill installed:
+
+```txt
+$huh init
+```
+
+Claude Code:
+
+```txt
+/huh init
+```
+
+To initialize somewhere other than `huh/`, pass the desired Huh root. Huh should adapt generated template path references to that root:
+
+```txt
+$huh init product-feedback/huh
+```
+
+The agent creates missing folders and templated files, then reports what was created and what already existed.
+
+### 2. Convert Raw Feedback Into The Inbox
 
 Huh v0 starts with markdown. A product team member can paste structured items, messy notes, or both into `huh/feedback/inbox.md`.
 
@@ -106,7 +142,7 @@ An account admin invited two teammates and did not realize they were giving edit
 They asked for a clearer role confirmation before sending invites.
 ```
 
-### 2. Process Feedback Into Buckets
+### 3. Process Feedback Into Buckets
 
 Run Huh from the Consumer repo:
 
@@ -128,7 +164,7 @@ huh/work/processed-feedback.md
 huh/work/follow-up.md
 ```
 
-### 3. Review A Generated Bucket
+### 4. Review A Generated Bucket
 
 After processing, `huh/work/buckets.md` might contain:
 
@@ -159,7 +195,7 @@ Use the problem, evidence, and suggested next step above as product context. Bef
 ```
 ````
 
-### 4. Expand A Bucket Before Coding
+### 5. Expand A Bucket Before Coding
 
 If a bucket needs more implementation context, ask Huh to inspect the Consumer repo and add only the useful details:
 
@@ -176,7 +212,7 @@ The expanded bucket might add concise notes like:
 - Acceptance note: The first export interaction should make it clear whether a download starts immediately or configuration comes first.
 ```
 
-### 5. Address A Bucket
+### 6. Address A Bucket
 
 When a developer chooses the work, invoke the bucket:
 
@@ -192,7 +228,7 @@ or:
 
 The agent should inspect the relevant code, implement the smallest safe change, run available verification, and update the local Huh files.
 
-### 6. Mark The Bucket Done
+### 7. Mark The Bucket Done
 
 After implementation, keep the completion record local in `huh/work/buckets.md` or move it to `huh/work/done.md`:
 
@@ -212,7 +248,7 @@ Completed at: 2026-05-02
 - Follow-up: Watch for more export confusion in future feedback.
 ```
 
-### 7. Prepare Follow-Up Notes Without Sending Them
+### 8. Prepare Follow-Up Notes Without Sending Them
 
 Huh can draft local follow-up notes when useful:
 

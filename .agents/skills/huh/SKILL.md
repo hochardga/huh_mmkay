@@ -1,6 +1,6 @@
 ---
 name: huh
-description: Repo-native feedback processing for AI-coded products. Use when a user asks to process markdown feedback into local Huh work buckets, deduplicate or cluster feedback, expand a Huh bucket, address a Huh bucket, or maintain Huh markdown files in a Consumer repo. Supports commands like process-feedback, address-bucket, expand-bucket, and mark-done.
+description: Repo-native feedback processing for AI-coded products. Use when a user asks to initialize a local Huh workspace, process markdown feedback into local Huh work buckets, deduplicate or cluster feedback, expand a Huh bucket, address a Huh bucket, or maintain Huh markdown files in a Consumer repo. Supports commands like init, process-feedback, address-bucket, expand-bucket, and mark-done.
 ---
 
 # Huh? Mmkay!
@@ -43,6 +43,34 @@ huh/prompts/expand-bucket.md
 If files are missing, create the minimal markdown file needed for the requested workflow.
 
 ## Commands
+
+### `init [huh-root]`
+
+Create the initial Huh workspace in the Consumer repo. Default `huh-root` is `huh`.
+
+Workflow:
+
+1. Determine the target Huh root:
+   - Use the optional path from the command when provided.
+   - Otherwise use `huh`.
+2. Create these directories when missing:
+   - `<huh-root>/feedback/`
+   - `<huh-root>/work/`
+   - `<huh-root>/prompts/`
+3. Create these files when missing, using bundled assets as templates:
+   - `<huh-root>/config.md` from `assets/config-template.md`
+   - `<huh-root>/feedback/inbox.md` from `assets/inbox-template.md`
+   - `<huh-root>/work/buckets.md` from `assets/buckets-template.md`
+   - `<huh-root>/work/done.md` from `assets/done-template.md`
+   - `<huh-root>/work/follow-up.md` from `assets/follow-up-template.md`
+   - `<huh-root>/work/processed-feedback.md` from `assets/processed-feedback-template.md`
+   - `<huh-root>/prompts/implement-bucket.md` from `assets/implement-bucket-template.md`
+   - `<huh-root>/prompts/expand-bucket.md` from `assets/expand-bucket-template.md`
+4. If `huh-root` is not `huh`, adapt generated template path references from `huh/...` to `<huh-root>/...`.
+5. Preserve existing files exactly. Do not overwrite, truncate, or reformat existing Huh files during init.
+6. Report which directories and files were created, which already existed, and the next command to run.
+
+After init, tell the user to paste markdown feedback into `<huh-root>/feedback/inbox.md` and run `process-feedback <huh-root>/feedback/inbox.md`.
 
 ### `process-feedback <inbox-path>`
 
@@ -138,4 +166,3 @@ A good Huh bucket:
 - Includes a copy/paste-ready implementation prompt.
 - Leaves priority to the developer or product team.
 - Makes uncertainty visible through confidence and wording.
-

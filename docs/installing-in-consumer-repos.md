@@ -13,6 +13,7 @@ Copy the Codex skill folder:
 Then invoke:
 
 ```txt
+$huh init
 $huh process-feedback huh/feedback/inbox.md
 $huh address-bucket HUH-001
 ```
@@ -28,13 +29,21 @@ Copy the Claude Code skill folder:
 Then invoke:
 
 ```txt
+/huh init
 /huh process-feedback huh/feedback/inbox.md
 /huh address-bucket HUH-001
 ```
 
 ## Consumer Repo Files
 
-Create or copy this local workspace:
+Create the local workspace with:
+
+```txt
+$huh init
+/huh init
+```
+
+By default, `init` creates:
 
 ```txt
 huh/
@@ -51,7 +60,16 @@ huh/
     expand-bucket.md
 ```
 
-The `examples/consumer-repo/huh/` folder in this repo can be copied as a starting point.
+Existing files are preserved. `init` only creates missing directories and files. The `examples/consumer-repo/huh/` folder in this repo can still be copied manually when you want sample content instead of blank templates.
+
+To initialize somewhere other than `huh/`, pass the target Huh root:
+
+```txt
+$huh init product-feedback/huh
+/huh init product-feedback/huh
+```
+
+When a custom root is used, generated template path references should be adapted to that root.
 
 ## Maintainer Note
 
@@ -60,4 +78,3 @@ The Codex and Claude Code skill files are duplicated for v0 so the repo works cr
 ## v0 Boundary
 
 Huh v0 only reads and writes local repository files. Do not configure it to update external feedback, support, analytics, CRM, or issue-tracking systems.
-

@@ -1,13 +1,24 @@
 # Workflow Reference
 
-1. Collect markdown feedback in a local inbox.
-2. Process feedback into local Huh work buckets.
-3. Review and manually prioritize buckets.
-4. Expand a bucket when needed.
-5. Address a bucket with an agent.
-6. Mark a bucket done.
-7. Optionally prepare local follow-up notes.
-8. Keep external source updates manual in v0.
+1. Initialize the local Huh workspace with `init`.
+2. Collect markdown feedback in a local inbox.
+3. Process feedback into local Huh work buckets.
+4. Review and manually prioritize buckets.
+5. Expand a bucket when needed.
+6. Address a bucket with an agent.
+7. Mark a bucket done.
+8. Optionally prepare local follow-up notes.
+9. Keep external source updates manual in v0.
+
+Init details:
+
+- Default Huh root is `huh`.
+- Optional command form is `init <huh-root>`.
+- Create missing `feedback`, `work`, and `prompts` directories.
+- Create missing templated markdown files.
+- Adapt generated template path references when the Huh root is not `huh`.
+- Preserve existing files exactly.
+- Report created and existing files.
 
 Processing details:
 
@@ -18,4 +29,3 @@ Processing details:
 - Create or update buckets in `huh/work/buckets.md`.
 - Record processed feedback in `huh/work/processed-feedback.md`.
 - Prepare follow-up notes in `huh/work/follow-up.md` only when useful and privacy-safe.
-
