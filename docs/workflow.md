@@ -45,7 +45,7 @@ $huh address-bucket HUH-001
 /huh address-bucket HUH-001
 ```
 
-The agent should inspect the Consumer repo, use the bucket as product context, keep the implementation small, and follow existing repo conventions.
+The agent should inspect the Consumer repo, use the bucket as product context, keep the implementation small, and follow existing repo conventions. After the bucket has been addressed and verified, the agent should call `mark-done HUH-001` so Huh updates the local bucket state and completion notes.
 
 ## 7. Mark A Bucket Done
 

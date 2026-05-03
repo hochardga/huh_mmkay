@@ -129,8 +129,8 @@ Workflow:
 3. Expand the bucket only if necessary to understand the work.
 4. Make a small, production-safe implementation that follows existing repo conventions.
 5. Run relevant local verification when available.
-6. Update the bucket checkbox or move it to `huh/work/done.md`, depending on local convention.
-7. Add completion notes with what changed, verification performed, and follow-up work.
+6. After the bucket has been addressed and verified, call the `mark-done <bucket-id>` workflow.
+7. Let `mark-done` update the bucket checkbox or move it to `huh/work/done.md`, and add completion notes with what changed, verification performed, and follow-up work.
 8. Do not update external systems.
 
 If the bucket is ambiguous, ask a concise question or add open questions instead of guessing.
@@ -164,6 +164,6 @@ A good Huh bucket:
 - Links to source feedback IDs.
 - Includes compact evidence.
 - Gives a small suggested next step, not a full spec.
-- Includes a copy/paste-ready implementation prompt that names the bucket file path and bucket ID, or embeds all needed context directly.
+- Includes a copy/paste-ready implementation prompt that names the bucket file path and bucket ID, or embeds all needed context directly, and tells the agent to call `mark-done` after the bucket has been addressed.
 - Leaves priority to the developer or product team.
 - Makes uncertainty visible through confidence and wording.
