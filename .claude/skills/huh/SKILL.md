@@ -1,6 +1,6 @@
 ---
 name: huh
-description: Repo-native feedback processing for AI-coded products. Use when a user asks to initialize a local Huh workspace, process markdown feedback into local Huh work buckets, deduplicate or cluster feedback, expand a Huh bucket, address a Huh bucket, or maintain Huh markdown files in a Consumer repo. Supports commands like init, process-feedback, address-bucket, expand-bucket, and mark-done.
+description: Repo-native feedback processing for AI-coded products. Use when a user asks to initialize a local Huh workspace, process markdown or raw feedback into local Huh work buckets, deduplicate or cluster feedback, expand a Huh bucket, address a Huh bucket, or maintain Huh markdown files in a Consumer repo. Supports commands like init, process-feedback, address-bucket, expand-bucket, and mark-done.
 ---
 
 # Huh? Mmkay!
@@ -13,6 +13,7 @@ Maintainer note: this skill is duplicated for Codex and Claude Code. Keep `.agen
 
 - Huh: The Huh? Mmkay! utility/workflow.
 - Consumer: The embedding app/product whose feedback is being processed.
+- Feedback input: A markdown inbox file or raw feedback string containing feedback about Consumer.
 - Feedback inbox: A markdown file containing raw or lightly structured feedback about Consumer.
 - Work bucket: A small, repo-local markdown work item with evidence and a copy/paste-ready agent prompt.
 
@@ -48,6 +49,8 @@ If files are missing, create the minimal markdown file needed for the requested 
 
 Create the initial Huh workspace in the Consumer repo. Default `huh-root` is `huh`.
 
+There is no Huh installer script or executable helper in v0. Do not look for, chmod, or run a setup script. Use normal local file operations to create directories and markdown files from the bundled assets.
+
 Workflow:
 
 1. Determine the target Huh root:
@@ -70,23 +73,25 @@ Workflow:
 5. Preserve existing files exactly. Do not overwrite, truncate, or reformat existing Huh files during init.
 6. Report which directories and files were created, which already existed, and the next command to run.
 
-After init, tell the user to paste markdown feedback into `<huh-root>/feedback/inbox.md` and run `process-feedback <huh-root>/feedback/inbox.md`.
+After init, tell the user to paste markdown feedback into `<huh-root>/feedback/inbox.md` and run `process-feedback <huh-root>/feedback/inbox.md`. For a single quick note, the user can also run `process-feedback "raw feedback text"`.
 
-### `process-feedback <inbox-path>`
+### `process-feedback <inbox-path-or-feedback>`
 
-Read a markdown inbox, extract feedback, deduplicate and cluster related items, then create or update `huh/work/buckets.md`, `huh/work/processed-feedback.md`, and optionally `huh/work/follow-up.md`.
+Read a markdown inbox path or raw quoted feedback string, extract feedback, deduplicate and cluster related items, then create or update `huh/work/buckets.md`, `huh/work/processed-feedback.md`, and optionally `huh/work/follow-up.md`.
 
 Workflow:
 
 1. Read `huh/config.md` if present.
-2. Read the inbox path from the command.
+2. Resolve the command argument:
+   - If it points to an existing readable file, read it as a markdown inbox.
+   - Otherwise, treat the full argument as one raw manual feedback item. Do not write it into `huh/feedback/inbox.md` unless explicitly asked.
 3. Load references as needed:
    - `references/privacy.md` before copying quotes or identifiers.
-   - `references/feedback-format.md` while parsing inbox content.
+   - `references/feedback-format.md` while parsing inbox content or raw feedback text.
    - `references/bucket-format.md` before writing buckets.
    - `references/workflow.md` for end-to-end state transitions.
-4. Extract structured feedback blocks first.
-5. Extract messy/freeform blocks on a best-effort basis.
+4. Extract structured feedback blocks first when processing an inbox.
+5. Extract messy/freeform blocks on a best-effort basis. For raw feedback text, treat the whole string as the required feedback body.
 6. Generate stable local IDs for feedback items without IDs, such as `manual-YYYYMMDD-001` or `slack-YYYYMMDD-001`.
 7. Check `huh/work/processed-feedback.md` before assigning IDs or creating duplicate buckets.
 8. Deduplicate near-identical feedback and cluster related feedback by likely product problem.

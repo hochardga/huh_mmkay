@@ -2,6 +2,8 @@
 
 Huh is designed to be copied into the Consumer repo that owns the product receiving feedback.
 
+There is no Huh installer script or executable helper in v0. After the skill folder is available to the agent, `init` should create directories and markdown files directly from bundled templates.
+
 ## Codex
 
 Copy the Codex skill folder:
@@ -13,25 +15,23 @@ Copy the Codex skill folder:
 Then invoke:
 
 ```txt
-$huh init
-$huh process-feedback huh/feedback/inbox.md
-$huh address-bucket HUH-001
+/huh init
+/huh process-feedback huh/feedback/inbox.md
+/huh address-bucket HUH-001
+```
+
+For one quick note, skip the inbox and pass raw feedback directly:
+
+```txt
+/huh process-feedback "This is an example feedback item."
 ```
 
 ## Claude Code
 
-Copy the Claude Code skill folder:
+Huh also supports Claude Code through the duplicated skill folder:
 
 ```txt
 .claude/skills/huh/
-```
-
-Then invoke:
-
-```txt
-/huh init
-/huh process-feedback huh/feedback/inbox.md
-/huh address-bucket HUH-001
 ```
 
 ## Consumer Repo Files
@@ -39,7 +39,6 @@ Then invoke:
 Create the local workspace with:
 
 ```txt
-$huh init
 /huh init
 ```
 
@@ -65,7 +64,6 @@ Existing files are preserved. `init` only creates missing directories and files.
 To initialize somewhere other than `huh/`, pass the target Huh root:
 
 ```txt
-$huh init product-feedback/huh
 /huh init product-feedback/huh
 ```
 

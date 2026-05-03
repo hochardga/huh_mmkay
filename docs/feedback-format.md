@@ -1,6 +1,6 @@
 # Feedback Format
 
-Huh consumes forgiving markdown input. Structured feedback blocks are preferred because they create better stable IDs and cleaner evidence, but messy notes are valid input.
+Huh consumes forgiving markdown input. Structured feedback blocks are preferred because they create better stable IDs and cleaner evidence, but messy notes are valid input. For one quick note, `process-feedback` can also receive a raw quoted feedback string.
 
 ## Preferred Structured Format
 
@@ -30,6 +30,14 @@ User said export was confusing and they clicked the button three times.
 
 The skill should do best-effort extraction from messy markdown. It may infer a title, source, date, tags, or severity when obvious, but it should preserve uncertainty and avoid inventing identity.
 
+## Raw Feedback String
+
+```txt
+/huh process-feedback "The export button is confusing."
+```
+
+For raw string input, Huh treats the full string as one manual feedback item. It should generate a local ID, apply privacy defaults, and process the feedback without first writing it into `huh/feedback/inbox.md`.
+
 ## Fields
 
 - `id`: Optional but recommended. If absent, the agent should create a stable local ID like `manual-YYYYMMDD-001`.
@@ -44,4 +52,3 @@ The skill should do best-effort extraction from messy markdown. It may infer a t
 ## Processing Notes
 
 For structured blocks, preserve provided IDs unless they conflict. For messy blocks, create local IDs based on the best available source/date context and a counter. Record any generated ID in `huh/work/processed-feedback.md` so future runs can stay stable.
-

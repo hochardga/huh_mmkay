@@ -49,7 +49,7 @@ Suggested status values:
 
 ## Completion Notes
 
-When a bucket is addressed, add a short note under the bucket or move it to `huh/work/done.md`:
+When a bucket is addressed, `mark-done HUH-###` should add a short note under the bucket or move it to `huh/work/done.md`:
 
 ```md
 ### Completion notes

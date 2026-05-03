@@ -2,28 +2,25 @@
 
 Repo name: `huh-mmkay`.
 
-Huh? Mmkay! (Huh) is a repo-native feedback processor for AI-coded products: an agent skill/workflow kit that helps Codex and Claude Code turn manually gathered feedback about a Consumer product into small, repo-local, agent-ready work buckets. Huh v0 is not a hosted app, CLI package, feedback widget, or LLM-calling service; it consumes markdown feedback and outputs markdown buckets inside the Consumer repo.
+Huh? Mmkay! (Huh) is a repo-native feedback processor for AI-coded products: an agent skill/workflow kit that helps Codex turn manually gathered feedback about a Consumer product into small, repo-local, agent-ready work buckets. Huh v0 is not a hosted app, CLI package, feedback widget, or LLM-calling service; it consumes markdown feedback or one raw feedback string and outputs markdown buckets inside the Consumer repo.
 
-Feedback can come from Userback MCP, Userback exports, Slack, support notes, customer calls, emails, tickets, or manual notes. For v0, convert those sources into the markdown inbox format before asking an agent to run Huh.
+This README prioritizes Codex examples and uses `/huh` commands. Huh also supports Claude Code through the duplicated `.claude/skills/huh/` skill folder.
+
+Feedback can come from Userback MCP, Userback exports, Slack, support notes, customer calls, emails, tickets, or manual notes. For regular batches, put those sources in the markdown inbox format. For a single quick note, pass the raw feedback string directly to `process-feedback`.
 
 ## Quick Start
 
-Huh commands are agent skill invocations, not shell commands. Use `$huh ...` inside Codex and `/huh ...` inside Claude Code.
+Huh commands are agent skill invocations, not shell commands. Use `/huh ...` inside Codex.
 
-1. Copy the Huh skill into the Consumer repo:
+1. Copy the Codex Huh skill into the Consumer repo:
 
 ```txt
-.agents/skills/huh/      # for Codex
-.claude/skills/huh/      # for Claude Code
+.agents/skills/huh/
 ```
+
+There is no Huh installer script or executable helper in v0. The agent initializes Huh by creating folders and markdown files directly from the bundled templates.
 
 2. Initialize the local Huh workspace in the Consumer repo:
-
-```txt
-$huh init
-```
-
-or:
 
 ```txt
 /huh init
@@ -48,15 +45,15 @@ huh/
 
 Existing files are preserved. `init` only creates missing directories and files. The starter workspace in `examples/consumer-repo/huh/` can still be copied manually when you want sample content.
 
-3. Paste markdown feedback into `huh/feedback/inbox.md`.
+3. Add feedback, either as one quick note or in the inbox.
 
-4. Invoke Huh from your agent:
+For one quick note, pass raw feedback directly:
 
 ```txt
-$huh process-feedback huh/feedback/inbox.md
+/huh process-feedback "This is an example feedback item."
 ```
 
-or:
+For regular batches, paste markdown feedback into `huh/feedback/inbox.md`, then process the inbox:
 
 ```txt
 /huh process-feedback huh/feedback/inbox.md
@@ -66,25 +63,28 @@ In that command, `huh/feedback/inbox.md` is the input file. Huh writes output un
 
 ## Primary Commands
 
-| Task | Codex | Claude Code |
-| --- | --- | --- |
-| Initialize Huh files | `$huh init` | `/huh init` |
-| Process an inbox | `$huh process-feedback huh/feedback/inbox.md` | `/huh process-feedback huh/feedback/inbox.md` |
-| Address a bucket | `$huh address-bucket HUH-001` | `/huh address-bucket HUH-001` |
-| Expand a bucket | `$huh expand-bucket HUH-001` | `/huh expand-bucket HUH-001` |
-| Mark a bucket done | `$huh mark-done HUH-001` | `/huh mark-done HUH-001` |
+| Task | Command |
+| --- | --- |
+| Initialize Huh files | `/huh init` |
+| Process feedback from an inbox | `/huh process-feedback huh/feedback/inbox.md` |
+| Process one raw feedback note | `/huh process-feedback "This is an example feedback item."` |
+| Address a bucket | `/huh address-bucket HUH-001` |
+| Expand a bucket | `/huh expand-bucket HUH-001` |
+| Mark a bucket done | `/huh mark-done HUH-001` |
 
 ## Inputs And Outputs
 
 | Command | Reads | Writes or updates |
 | --- | --- | --- |
 | `init [huh-root]` | Bundled Huh templates | Missing directories and templated files under `huh/` or the optional `<huh-root>` |
-| `process-feedback <inbox-path>` | The markdown inbox passed as `<inbox-path>` | `huh/work/buckets.md`, `huh/work/processed-feedback.md`, optionally `huh/work/follow-up.md` |
+| `process-feedback <inbox-path-or-feedback>` | A markdown inbox path, or one raw quoted feedback string | `huh/work/buckets.md`, `huh/work/processed-feedback.md`, optionally `huh/work/follow-up.md` |
 | `expand-bucket HUH-###` | `huh/work/buckets.md` and relevant Consumer repo files | The selected bucket in `huh/work/buckets.md` |
 | `address-bucket HUH-###` | The selected bucket and relevant Consumer repo files | Consumer repo files, plus bucket completion notes or `huh/work/done.md` |
 | `mark-done HUH-###` | `huh/work/buckets.md` | `huh/work/buckets.md` or `huh/work/done.md` |
 
 Huh v0 does not post, sync, or write back to external feedback systems.
+
+Huh v0 also does not require executable scripts. If an agent mentions a helper script while running `init`, that is not part of the Huh workflow; it should create the markdown workspace directly.
 
 ## Usage Examples
 
@@ -93,26 +93,20 @@ Huh v0 does not post, sync, or write back to external feedback systems.
 From a Consumer repo with the Huh skill installed:
 
 ```txt
-$huh init
-```
-
-Claude Code:
-
-```txt
 /huh init
 ```
 
 To initialize somewhere other than `huh/`, pass the desired Huh root. Huh should adapt generated template path references to that root:
 
 ```txt
-$huh init product-feedback/huh
+/huh init product-feedback/huh
 ```
 
 The agent creates missing folders and templated files, then reports what was created and what already existed.
 
-### 2. Convert Raw Feedback Into The Inbox
+### 2. Collect Feedback
 
-Huh v0 starts with markdown. A product team member can paste structured items, messy notes, or both into `huh/feedback/inbox.md`.
+For batches, Huh v0 starts with markdown. A product team member can paste structured items, messy notes, or both into `huh/feedback/inbox.md`.
 
 ```md
 # Feedback Inbox
@@ -147,12 +141,6 @@ They asked for a clearer role confirmation before sending invites.
 Run Huh from the Consumer repo:
 
 ```txt
-$huh process-feedback huh/feedback/inbox.md
-```
-
-or:
-
-```txt
 /huh process-feedback huh/feedback/inbox.md
 ```
 
@@ -163,6 +151,14 @@ huh/work/buckets.md
 huh/work/processed-feedback.md
 huh/work/follow-up.md
 ```
+
+For one simple note, pass the feedback directly:
+
+```txt
+/huh process-feedback "This is an example feedback item."
+```
+
+The agent treats the quoted string as one manual feedback item and processes it into the same local work files.
 
 ### 4. Review A Generated Bucket
 
@@ -200,7 +196,7 @@ Read `huh/work/buckets.md` and find bucket `HUH-001` for the problem, evidence, 
 If a bucket needs more implementation context, ask Huh to inspect the Consumer repo and add only the useful details:
 
 ```txt
-$huh expand-bucket HUH-001
+/huh expand-bucket HUH-001
 ```
 
 The expanded bucket might add concise notes like:
@@ -215,12 +211,6 @@ The expanded bucket might add concise notes like:
 ### 6. Address A Bucket
 
 When a developer chooses the work, invoke the bucket:
-
-```txt
-$huh address-bucket HUH-001
-```
-
-or:
 
 ```txt
 /huh address-bucket HUH-001
@@ -276,7 +266,7 @@ examples/consumer-repo/huh/
 .claude/skills/huh/
 ```
 
-The Codex and Claude Code skills are duplicated for v0 so the repo works cross-platform without symlinks. Keep `.agents/skills/huh/SKILL.md` and `.claude/skills/huh/SKILL.md` functionally equivalent.
+The `.claude/skills/huh/` copy exists for the Claude Code support noted above. Keep `.agents/skills/huh/SKILL.md` and `.claude/skills/huh/SKILL.md` functionally equivalent.
 
 ## Minimal Consumer Repo Structure
 
@@ -293,13 +283,6 @@ huh/
   prompts/
     implement-bucket.md
     expand-bucket.md
-```
-
-Install the skill for the agent your team uses:
-
-```txt
-.agents/skills/huh/SKILL.md      # Codex
-.claude/skills/huh/SKILL.md      # Claude Code
 ```
 
 ## Privacy Defaults

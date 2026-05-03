@@ -1,6 +1,6 @@
 # Feedback Format Reference
 
-Huh consumes forgiving markdown. Structured feedback is preferred, but messy notes are acceptable.
+Huh consumes forgiving markdown. Structured feedback is preferred, but messy notes are acceptable. `process-feedback` may also receive one raw quoted feedback string, such as `process-feedback "The export button is confusing."`.
 
 ## Structured Block
 
@@ -39,3 +39,10 @@ User said export was confusing and they clicked the button three times.
 
 For messy input, infer only what is obvious from nearby text. Generate stable IDs from source/date/counter and record them in `huh/work/processed-feedback.md`.
 
+## Raw Feedback String
+
+```txt
+/huh process-feedback "The export button is confusing."
+```
+
+For raw string input, treat the full string as one manual feedback item. Generate a local manual ID, apply privacy defaults, and process it without first writing it into `huh/feedback/inbox.md`.
