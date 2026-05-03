@@ -27,5 +27,6 @@ Processing details:
 - Deduplicate repeated reports.
 - Cluster by product problem, not by source tool.
 - Create or update buckets in `huh/work/buckets.md`.
+- Make bucket agent prompts copy/paste-safe by naming the bucket file path and bucket ID, or embedding all needed context directly.
 - Record processed feedback in `huh/work/processed-feedback.md`.
 - Prepare follow-up notes in `huh/work/follow-up.md` only when useful and privacy-safe.

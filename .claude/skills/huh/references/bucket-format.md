@@ -28,9 +28,11 @@ Copy/paste this prompt when ready to implement:
 ```txt
 Implement HUH-001: Short bucket title.
 
-Use the problem, evidence, and suggested next step above as product context. Before coding, briefly inspect the relevant parts of the repo and expand the bucket only as much as needed. Keep the change small and production-safe. Follow existing repo conventions. When complete, update this bucket checkbox, add a short completion note, and list any follow-up work.
+Read `huh/work/buckets.md` and find bucket `HUH-001` for the problem, evidence, and suggested next step. Before coding, briefly inspect the relevant parts of the repo and expand the bucket only as much as needed. Keep the change small and production-safe. Follow existing repo conventions. When complete, update this bucket checkbox, add a short completion note, and list any follow-up work.
 ```
 ````
+
+Agent prompts must be copy/paste-safe outside the bucket file. Include the bucket file path and bucket ID, or embed all needed context directly in the prompt. Do not rely on text above or below the prompt.
 
 Rules:
 
@@ -40,4 +42,3 @@ Rules:
 - Use confidence values `low`, `medium`, or `high`.
 - Prefer short evidence summaries over long quotes.
 - Add completion notes after implementation.
-

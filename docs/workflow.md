@@ -26,6 +26,8 @@ $huh process-feedback huh/feedback/inbox.md
 
 The agent reads the inbox, applies privacy defaults, extracts feedback items, deduplicates similar signals, clusters them by likely product problem, and creates or updates repo-local markdown files under `huh/work/`.
 
+Generated bucket agent prompts should be safe to paste into a fresh agent context: they should name the bucket file path and bucket ID, or include all needed bucket context directly.
+
 ## 4. Review And Manually Prioritize Buckets
 
 Review `huh/work/buckets.md`. Huh leaves priority as `_developer chooses_` by default. Humans decide what matters, what waits, and what needs more discovery.

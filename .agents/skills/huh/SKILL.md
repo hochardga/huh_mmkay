@@ -93,6 +93,7 @@ Workflow:
 9. Update existing buckets when a cluster clearly matches an existing bucket.
 10. Create new buckets only for distinct actionable problems.
 11. Keep each bucket small: problem, evidence, suggested next step, and agent prompt.
+    - Make the agent prompt copy/paste-safe outside the bucket file: name the bucket file path and bucket ID, or embed all needed context directly.
 12. Record processed feedback IDs, source, date, bucket IDs, and notes in `processed-feedback.md`.
 13. Prepare local follow-up notes only when useful and privacy-safe.
 
@@ -163,6 +164,6 @@ A good Huh bucket:
 - Links to source feedback IDs.
 - Includes compact evidence.
 - Gives a small suggested next step, not a full spec.
-- Includes a copy/paste-ready implementation prompt.
+- Includes a copy/paste-ready implementation prompt that names the bucket file path and bucket ID, or embeds all needed context directly.
 - Leaves priority to the developer or product team.
 - Makes uncertainty visible through confidence and wording.
